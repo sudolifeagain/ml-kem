@@ -123,6 +123,11 @@ where
     }
 }
 
+// pq-diary patch: zeroize all fields of DecapsulationKey on drop.
+// - dk_pke (DecryptionKey): private key material — MUST zeroize
+// - d (seed half): secret seed material — MUST zeroize
+// - z (implicit rejection): secret material — MUST zeroize
+// - ek (EncapsulationKey): public key, included for defense-in-depth to minimize memory footprint
 #[cfg(feature = "zeroize")]
 impl<P> Drop for DecapsulationKey<P>
 where
@@ -130,6 +135,7 @@ where
 {
     fn drop(&mut self) {
         self.dk_pke.zeroize();
+        self.ek.zeroize();
         self.d.zeroize();
         self.z.zeroize();
     }

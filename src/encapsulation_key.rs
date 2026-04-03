@@ -9,6 +9,9 @@ use array::sizes::U32;
 use kem::{Ciphertext, Encapsulate, Generate};
 use rand_core::CryptoRng;
 
+#[cfg(feature = "zeroize")]
+use zeroize::Zeroize;
+
 /// An `EncapsulationKey` provides the ability to encapsulate a shared key so that it can only be
 /// decapsulated by the holder of the corresponding decapsulation key.
 #[derive(Clone, Debug)]
@@ -111,5 +114,18 @@ where
     fn eq(&self, other: &Self) -> bool {
         // Handwritten to avoid derive putting `Eq` bounds on `KemParams`
         self.ek_pke == other.ek_pke && self.h == other.h
+    }
+}
+
+// pq-diary patch: zeroize EncapsulationKey to ensure the public key stored inside a
+// DecapsulationKey is erased from memory on drop (defense-in-depth).
+#[cfg(feature = "zeroize")]
+impl<P> Zeroize for EncapsulationKey<P>
+where
+    P: KemParams,
+{
+    fn zeroize(&mut self) {
+        self.ek_pke.zeroize();
+        self.h.zeroize();
     }
 }

@@ -56,6 +56,19 @@ where
     }
 }
 
+// pq-diary patch: add Zeroize for EncryptionKey so that all DecapsulationKey fields
+// (including the embedded encapsulation key) are zeroed on drop.
+#[cfg(feature = "zeroize")]
+impl<P> Zeroize for EncryptionKey<P>
+where
+    P: PkeParams,
+{
+    fn zeroize(&mut self) {
+        self.t_hat.zeroize();
+        self.rho.zeroize();
+    }
+}
+
 impl<P> DecryptionKey<P>
 where
     P: PkeParams,
